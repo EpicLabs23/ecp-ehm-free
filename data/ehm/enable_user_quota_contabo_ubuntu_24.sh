@@ -10,6 +10,10 @@
 #   5. Initializes quota files via 'quotacheck' (handling active quotas safely)
 #   6. Activates quotas via 'quotaon'
 #   7. Enables systemd 'quota.service' for boot persistence
+#
+# Safe to run again: it is also the repair for a server whose quotas stopped
+# working (e.g. after a kernel upgrade). Accounts' existing limits are kept, and
+# nothing is remounted or rescanned when quotas are already on.
 # ==============================================================================
 
 set -euo pipefail
@@ -35,6 +39,20 @@ apt-get install -y -qq quota "linux-modules-extra-${KERNEL_VERSION}" || true
 # enforced. linux-image-extra-virtual pulls modules-extra for each new kernel.
 apt-get install -y -qq linux-image-extra-virtual || \
     echo "WARNING: could not install linux-image-extra-virtual; quotas will break after the next kernel upgrade unless linux-modules-extra-<new kernel> is installed." >&2
+
+# quotaon -p exits 1 when quotas are on, so only its text is checked.
+quota_is_on() {
+    local state
+    state="$(quotaon -p "${TARGET_MOUNT}" 2>/dev/null || true)"
+    grep -q '^user quota on .* is on' <<< "${state}"
+}
+
+if quota_is_on; then
+    echo "User quotas are already on for '${TARGET_MOUNT}'; leaving them as they are."
+    systemctl enable quota.service || true
+    quotaon -p "${TARGET_MOUNT}" || true
+    exit 0
+fi
 
 # 2. Load quota kernel modules
 echo "[2/7] Loading kernel modules for quota..."
@@ -73,7 +91,15 @@ mount -o remount "${TARGET_MOUNT}"
 echo "[5/7] Checking and initializing quota files..."
 # Turn off quota temporarily if enabled so quotacheck can scan safely
 quotaoff "${TARGET_MOUNT}" 2>/dev/null || true
-quotacheck -cum "${TARGET_MOUNT}" || quotacheck -fm "${TARGET_MOUNT}"
+QUOTA_FILE="${TARGET_MOUNT%/}/aquota.user"
+if [[ -s "${QUOTA_FILE}" ]]; then
+    # Recount usage but keep every account's limit. Never use -c here: it
+    # ignores the existing file and resets all limits to 0.
+    cp -p "${QUOTA_FILE}" "${QUOTA_FILE}.bak.$(date +%Y%m%d_%H%M%S)"
+    quotacheck -um "${TARGET_MOUNT}" || quotacheck -ufm "${TARGET_MOUNT}"
+else
+    quotacheck -cum "${TARGET_MOUNT}"
+fi
 
 # 6. Turn on user quota
 echo "[6/7] Turning on user quotas..."
