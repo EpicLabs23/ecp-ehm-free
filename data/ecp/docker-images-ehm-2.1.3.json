@@ -10,16 +10,6 @@
     "is_mounted": false
   },
   {
-    "title": "Managed WordPress Hosting",
-    "code": "managed-wordpress",
-    "image_name": "nahidacm/managed-wordpress",
-    "image_tags": ["2.1.2"],
-    "release_dates": {"2.1.2": "2026-12-20"},
-    "php_versions": ["8.1", "8.3", "8.4"],
-    "is_default": false,
-    "is_mounted": false
-  },
-  {
     "title": "Dotnet 6",
     "code": "dotnet-6",
     "image_name": "nahidacm/dotnet-6",
