@@ -3,8 +3,8 @@
     "title": "ECP Base",
     "code": "ecp-base",
     "image_name": "nahidacm/ecp-base",
-    "image_tags": ["2.1.6"],
-    "release_dates": {"2.1.6": "2026-12-22"},
+    "image_tags": ["2.1.7"],
+    "release_dates": {"2.1.7": "2026-12-22"},
     "php_versions": ["8.1", "8.3", "8.4"],
     "is_default": true,
     "is_mounted": false
@@ -13,8 +13,8 @@
     "title": "Dotnet 6",
     "code": "dotnet-6",
     "image_name": "nahidacm/dotnet-6",
-    "image_tags": ["2.1.6"],
-    "release_dates": {"2.1.6": "2026-12-22"},
+    "image_tags": ["2.1.7"],
+    "release_dates": {"2.1.7": "2026-12-22"},
     "php_versions": ["8.1", "8.3", "8.4"],
     "is_default": false,
     "is_mounted": false
@@ -23,8 +23,8 @@
     "title": "Dotnet 3",
     "code": "dotnet-3",
     "image_name": "nahidacm/dotnet-3",
-    "image_tags": ["2.1.6"],
-    "release_dates": {"2.1.6": "2026-12-22"},
+    "image_tags": ["2.1.7"],
+    "release_dates": {"2.1.7": "2026-12-22"},
     "php_versions": ["8.1", "8.3", "8.4"],
     "is_default": false,
     "is_mounted": false
